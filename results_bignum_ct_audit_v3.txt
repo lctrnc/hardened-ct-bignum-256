@@ -1,0 +1,48 @@
+==================================================================================================================
+ HARDENED CT BIGNUM — SELF-TEST + DUDECT AUDIT v3 (kernels == bignum_hardened.cpp, no chaining, A/A, 2nd order)
+ Timestamp: 2026-12-09 02:37:07 | Pinned core: 4 (OK) | Timer: 19200000 Hz | FEAT_DIT: AVAILABLE
+ Device: SM-F971B | SoC: SM8850
+ Compiler: clang 23.1.0  | __OPTIMIZE__ defined
+ Design: 20000 traces/class x 256 ops/trace (all tests), 3 repeats, threshold |t| <= 4.5 (1st & 2nd order, 6 crops)
+==================================================================================================================
+ SELF-TESTS (independent references)
+ [K1] (2^256-1)^2 identity (mul & sqr)             : PASS
+ [K2] mul256/sqr256/mul64 vs 32-bit ref (20000 cases)  : PASS
+ [K3] add/sub invertibility, carry == borrow       : PASS
+ [K4] Montgomery CIOS BN254 r     vs bit-serial ref + (M-1)(M-2)=2 : PASS
+ [K4] Montgomery CIOS secp256k1 p vs bit-serial ref + (M-1)(M-2)=2 : PASS
+ [K5] ChaCha20 RFC 8439 s2.3.2 block vector        : PASS
+
+--- AUDIT, FEAT_DIT = OFF (kernel must not depend on DIT) ---
+[T0] Control: mul_vartime  a=0 vs rand       | runs:19208.5617822.3715589.77 | worst o1/p50 | MDE80 0.112 ns/op | LEAK DETECTED (control OK)
+[A1] A/A: mul256 rand vs rand                | runs:    1.02    1.15    1.03 | worst o2/p100 | MDE80 0.063 ns/op | NO BIAS (A/A OK)
+[A2] A/A: mont BN254 rand vs rand            | runs:    1.10    2.36    1.09 | worst o2/p100 | MDE80 0.093 ns/op | NO BIAS (A/A OK)
+[T1] mul256_exact  a=0 vs rand               | runs:    2.12    2.19    1.90 | worst o2/p50 | MDE80 0.060 ns/op | NO LEAK DETECTED (PASS)
+[T1b]mul256_exact  a=2^256-1 vs rand         | runs:    1.26    1.54    1.27 | worst o2/p100 | MDE80 0.056 ns/op | NO LEAK DETECTED (PASS)
+[T2] sqr256_exact   a=1 vs rand              | runs:    2.63    1.33    0.38 | worst o2/p50 | MDE80 0.051 ns/op | NO LEAK DETECTED (PASS)
+[T2b]sqr256_exact   a=2^256-1 vs rand        | runs:    1.62    1.27    0.45 | worst o1/p50 | MDE80 0.046 ns/op | NO LEAK DETECTED (PASS)
+[T3] mont BN254   a=b=M-1 vs rand            | runs:    0.62    1.96    0.74 | worst o2/p90 | MDE80 0.087 ns/op | NO LEAK DETECTED (PASS)
+[T3b]mont BN254   a=1 vs rand                | runs:    1.34    1.53    1.76 | worst o1/p90 | MDE80 0.604 ns/op | NO LEAK DETECTED (PASS)
+[T4] mont secp256k1 a=b=p-1 vs rand          | runs:    1.43    2.16    1.47 | worst o1/p100 | MDE80 0.084 ns/op | NO LEAK DETECTED (PASS)
+[T4b]mont secp256k1 a=1 vs rand              | runs:    1.00    0.41    1.72 | worst o2/p50 | MDE80 0.080 ns/op | NO LEAK DETECTED (PASS)
+[T5] ChaCha20 nonce stream key=0 vs rand     | runs:    0.77    2.05    1.52 | worst o2/p50 | MDE80 0.252 ns/op | NO LEAK DETECTED (PASS)
+
+ [DIT readback: PSTATE.DIT=1 CONFIRMED]
+--- AUDIT, FEAT_DIT = ON ---
+[T0] Control: mul_vartime  a=0 vs rand       | runs:16505.6214788.5119147.02 | worst o1/p50 | MDE80 0.049 ns/op | LEAK DETECTED (control OK)
+[A1] A/A: mul256 rand vs rand                | runs:    0.40    0.44    0.73 | worst o2/p50 | MDE80 0.066 ns/op | NO BIAS (A/A OK)
+[A2] A/A: mont BN254 rand vs rand            | runs:    2.24    1.25    0.16 | worst o2/p100 | MDE80 0.097 ns/op | NO BIAS (A/A OK)
+[T1] mul256_exact  a=0 vs rand               | runs:    1.16    1.29    1.32 | worst o1/p100 | MDE80 0.222 ns/op | NO LEAK DETECTED (PASS)
+[T1b]mul256_exact  a=2^256-1 vs rand         | runs:    1.19    0.77    2.52 | worst o2/p100 | MDE80 0.057 ns/op | NO LEAK DETECTED (PASS)
+[T2] sqr256_exact   a=1 vs rand              | runs:    1.20    1.80    0.39 | worst o1/p50 | MDE80 0.074 ns/op | NO LEAK DETECTED (PASS)
+[T2b]sqr256_exact   a=2^256-1 vs rand        | runs:    0.47    0.97    0.65 | worst o1/p100 | MDE80 0.057 ns/op | NO LEAK DETECTED (PASS)
+[T3] mont BN254   a=b=M-1 vs rand            | runs:    1.20    0.92    1.64 | worst o2/p90 | MDE80 0.101 ns/op | NO LEAK DETECTED (PASS)
+[T3b]mont BN254   a=1 vs rand                | runs:    1.88    1.52    1.94 | worst o1/p100 | MDE80 0.086 ns/op | NO LEAK DETECTED (PASS)
+[T4] mont secp256k1 a=b=p-1 vs rand          | runs:    1.56    1.99    0.99 | worst o2/p75 | MDE80 0.075 ns/op | NO LEAK DETECTED (PASS)
+[T4b]mont secp256k1 a=1 vs rand              | runs:    1.00    0.44    1.78 | worst o2/p50 | MDE80 0.077 ns/op | NO LEAK DETECTED (PASS)
+[T5] ChaCha20 nonce stream key=0 vs rand     | runs:    1.22    0.86    2.24 | worst o2/p100 | MDE80 0.954 ns/op | NO LEAK DETECTED (PASS)
+
+==================================================================================================================
+ SUMMARY: kernel tests 18/18 PASS | positive controls OK | A/A negative controls OK
+ Limits: statistical evidence on this SoC/compiler/flags, not a proof; no power/EM (TVLA/DPA) analysis.
+ Saved logs to: results_bignum_ct_audit_v3.txt
