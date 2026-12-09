@@ -1,7 +1,7 @@
-# Hardened Constant-Time 256/512-Bit Bignum & Montgomery CIOS Engine (v2.0)
+# Hardened Constant-Time 256/512-Bit Bignum & Montgomery CIOS Engine (v5.0)
 
 **Author:** Andrés Sebastián Pirolo (ORCID: [0009-0004-3899-1222](https://orcid.org/0009-0004-3899-1222))  
-**Concept DOI (Zenodo — Supersedes v1.0):** [10.5281/zenodo.19638185](https://doi.org/10.5281/zenodo.19638185)  
+**Concept DOI (Zenodo — Supersedes v1.0–v4.0):** [10.5281/zenodo.19638185](https://doi.org/10.5281/zenodo.19638185)  
 **Companion Hardened ECDSA:** [10.5281/zenodo.24964109](https://doi.org/10.5281/zenodo.24964109) ([secp256k1-hardened-ct-ecdsa](https://github.com/lctrnc/secp256k1-hardened-ct-ecdsa))  
 **Companion Physical Seeder (NIST SP 800-90B v2.8):** [10.5281/zenodo.19622897](https://doi.org/10.5281/zenodo.19622897) ([mesi-user-space-seeder-90b](https://github.com/lctrnc/mesi-user-space-seeder-90b))  
 **Date:** December 9, 2026
@@ -27,10 +27,10 @@
    * **`ChaCha20-256` Stream:** `20.65 M/s` (Core 7) | **`69.56 M/s`** (8 threads)
    * **`HMAC-SHA256 DRBG` Stream:** `0.95 M/s` (Core 7) | **`4.14 M/s`** (8 threads)
 
-## Changelog (v1.0 → v2.0)
-Supersedes v1.0 (`10.5281/zenodo.19638185`): withdraws the confounded `26.6M/s` "physical ceiling", LLL overclaim, and unmeasured AVX-512 projections; replaces `bc4.cxx` quarter-square with verified 10-mul symmetric squaring and generic branchless Montgomery CIOS; adds conditioned RFC 8439 ChaCha20 / HMAC-DRBG streams, 20,000-case independent reference tests, and 18/18 first-/second-order `dudect` audits.
+## Changelog (v1.0–v4.0 → v5.0)
+Supersedes v1.0–v4.0 (`10.5281/zenodo.19638185`): withdraws the confounded `26.6M/s` "physical ceiling", LLL overclaim, and unmeasured AVX-512 projections; replaces `bc4.cxx` quarter-square with verified 10-mul symmetric squaring and generic branchless Montgomery CIOS; adds conditioned RFC 8439 ChaCha20 / HMAC-DRBG streams, 20,000-case independent reference tests, and 18/18 first-/second-order `dudect` audits.
 
 ## Build & Reproduce
 ```bash
-g++ -O3 -std=c++20 -pthread bignum_hardened_v2.cpp -o bignum_v2 && ./bignum_v2
+g++ -O3 -std=c++20 -pthread bignum_hardened_v5.cpp -o bignum_v5 && ./bignum_v5
 ```
